@@ -1,0 +1,105 @@
+{
+  "mode": "live_ollama",
+  "model": "qwen2.5:7b",
+  "results": [
+    {
+      "name": "strong_answer",
+      "expected": "next_question",
+      "status": "ok",
+      "actual": "next_question",
+      "reason_code": "sufficient_evidence",
+      "follow_up": "",
+      "quality": "strong",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 127116,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 103145,
+          "input_tokens": 422,
+          "output_tokens": 536
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 23970,
+          "input_tokens": 863,
+          "output_tokens": 55
+        }
+      ]
+    },
+    {
+      "name": "incomplete_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "probe_depth",
+      "follow_up": "Could you provide an example of a specific method or tool you used to improve deployment reliability?",
+      "quality": "incomplete",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 62260,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 44761,
+          "input_tokens": 390,
+          "output_tokens": 246
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 17499,
+          "input_tokens": 561,
+          "output_tokens": 50
+        }
+      ]
+    },
+    {
+      "name": "off_topic_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "redirect",
+      "follow_up": "Could you describe a specific instance where you implemented staged rollouts or automated checks to improve deployment reliability?",
+      "quality": "off_topic",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 58484,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 41500,
+          "input_tokens": 376,
+          "output_tokens": 250
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 16983,
+          "input_tokens": 527,
+          "output_tokens": 51
+        }
+      ]
+    }
+  ],
+  "scope": "Hand-authored follow-up examples; usefulness needs independent human review.",
+  "cost": {
+    "api_charge_usd": 0,
+    "hardware_energy_cost": "not measured"
+  },
+  "passed": 3,
+  "completed": 3,
+  "total": 3,
+  "action_agreement": 1.0
+}

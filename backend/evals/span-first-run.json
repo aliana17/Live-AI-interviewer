@@ -1,0 +1,112 @@
+{
+  "mode": "live_ollama",
+  "model": "qwen2.5:7b",
+  "results": [
+    {
+      "name": "strong_answer",
+      "expected": "next_question",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "clarify_contribution",
+      "follow_up": "Could you provide more details on the automated checks and incident response you implemented during the migration?",
+      "quality": "strong",
+      "passed": false,
+      "evidence_quotes_valid": true,
+      "latency_ms": 277874,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "error",
+          "error_type": "ValidationError",
+          "duration_ms": 165241
+        },
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 2,
+          "status": "ok",
+          "duration_ms": 81606,
+          "input_tokens": 389,
+          "output_tokens": 518
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 30825,
+          "input_tokens": 874,
+          "output_tokens": 52
+        }
+      ]
+    },
+    {
+      "name": "incomplete_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "probe_depth",
+      "follow_up": "Can you provide specific examples of the methods or tools you used to improve deployment reliability?",
+      "quality": "off_topic",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 60848,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 40089,
+          "input_tokens": 357,
+          "output_tokens": 202
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 20759,
+          "input_tokens": 531,
+          "output_tokens": 49
+        }
+      ]
+    },
+    {
+      "name": "off_topic_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "probe_depth",
+      "follow_up": "Can you describe a specific instance where you implemented staged rollouts or automated checks to improve deployment reliability?",
+      "quality": "off_topic",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 50447,
+      "model_calls": [
+        {
+          "task": "EvidenceAnalysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 33049,
+          "input_tokens": 343,
+          "output_tokens": 190
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 17398,
+          "input_tokens": 505,
+          "output_tokens": 52
+        }
+      ]
+    }
+  ],
+  "scope": "Hand-authored follow-up examples; usefulness needs independent human review.",
+  "cost": {
+    "api_charge_usd": 0,
+    "hardware_energy_cost": "not measured"
+  },
+  "passed": 2,
+  "completed": 3,
+  "total": 3,
+  "action_agreement": 0.6666666666666666
+}

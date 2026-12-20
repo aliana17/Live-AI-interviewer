@@ -1,0 +1,5 @@
+[
+  {"name":"strong_answer","question":"Describe how you improved deployment reliability.","answer":"I led a migration that reduced failed deploys from 12 per month to 2. I added staged rollouts and alerts, and the team sustained the improvement for a quarter.","expected_action":"next_question"},
+  {"name":"incomplete_answer","question":"Describe how you improved deployment reliability.","answer":"I helped with the deployment work and worked with the team to make it better.","expected_action":"ask_followup"},
+  {"name":"off_topic_answer","question":"Describe how you improved deployment reliability.","answer":"I enjoy cooking on weekends and recently tried a new pasta recipe.","expected_action":"ask_followup"}
+]

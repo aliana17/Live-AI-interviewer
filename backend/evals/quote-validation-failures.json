@@ -1,0 +1,72 @@
+{
+  "mode": "live_ollama",
+  "model": "qwen2.5:7b",
+  "results": [
+    {
+      "name": "strong_answer",
+      "expected": "next_question",
+      "status": "error",
+      "error_type": "AgentUnavailable",
+      "error": "Analysis cited text absent from the answer. Retry evaluation.",
+      "passed": false,
+      "latency_ms": 62348,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 62347,
+          "input_tokens": 365,
+          "output_tokens": 231
+        }
+      ]
+    },
+    {
+      "name": "incomplete_answer",
+      "expected": "ask_followup",
+      "status": "error",
+      "error_type": "AgentUnavailable",
+      "error": "Analysis cited text absent from the answer. Retry evaluation.",
+      "passed": false,
+      "latency_ms": 37207,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 37207,
+          "input_tokens": 344,
+          "output_tokens": 197
+        }
+      ]
+    },
+    {
+      "name": "off_topic_answer",
+      "expected": "ask_followup",
+      "status": "error",
+      "error_type": "AgentUnavailable",
+      "error": "Analysis cited text absent from the answer. Retry evaluation.",
+      "passed": false,
+      "latency_ms": 31759,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 31759,
+          "input_tokens": 341,
+          "output_tokens": 181
+        }
+      ]
+    }
+  ],
+  "scope": "Hand-authored follow-up examples; usefulness needs independent human review.",
+  "cost": {
+    "api_charge_usd": 0,
+    "hardware_energy_cost": "not measured"
+  },
+  "passed": 0,
+  "completed": 3,
+  "total": 3,
+  "action_agreement": 0.0
+}

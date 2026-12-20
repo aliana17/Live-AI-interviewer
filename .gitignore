@@ -1,0 +1,12 @@
+node_modules/
+.next/
+*.tsbuildinfo
+backend/.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.local
+backend/.env

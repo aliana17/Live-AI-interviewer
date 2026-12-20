@@ -1,0 +1,114 @@
+{
+  "mode": "live_ollama",
+  "model": "qwen2.5:7b",
+  "results": [
+    {
+      "name": "strong_answer",
+      "expected": "next_question",
+      "status": "error",
+      "error_type": "AgentUnavailable",
+      "error": "Ollama did not return a valid response. The checkpoint is saved; retry to continue.",
+      "passed": false,
+      "latency_ms": 121706,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "error",
+          "error_type": "ReadTimeout",
+          "duration_ms": 60771
+        },
+        {
+          "task": "Analysis",
+          "attempt": 2,
+          "status": "error",
+          "error_type": "ReadTimeout",
+          "duration_ms": 60723
+        }
+      ]
+    },
+    {
+      "name": "incomplete_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "followup_limit",
+      "follow_up": "Could you provide an example of a specific improvement you made, such as implementing a staged rollout or an automated check, and how it improved deployment reliability?",
+      "quality": "incomplete",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 147648,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "error",
+          "error_type": "ReadTimeout",
+          "duration_ms": 60690
+        },
+        {
+          "task": "Analysis",
+          "attempt": 2,
+          "status": "ok",
+          "duration_ms": 59730,
+          "input_tokens": 303,
+          "output_tokens": 415
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 27025,
+          "input_tokens": 682,
+          "output_tokens": 70
+        }
+      ]
+    },
+    {
+      "name": "off_topic_answer",
+      "expected": "ask_followup",
+      "status": "ok",
+      "actual": "ask_followup",
+      "reason_code": "redirect",
+      "follow_up": "Can you provide an example of a time when you implemented a staged rollout for a deployment and how it improved reliability?",
+      "quality": "incomplete",
+      "passed": true,
+      "evidence_quotes_valid": true,
+      "latency_ms": 130013,
+      "model_calls": [
+        {
+          "task": "Analysis",
+          "attempt": 1,
+          "status": "error",
+          "error_type": "ReadTimeout",
+          "duration_ms": 60634
+        },
+        {
+          "task": "Analysis",
+          "attempt": 2,
+          "status": "ok",
+          "duration_ms": 46719,
+          "input_tokens": 300,
+          "output_tokens": 322
+        },
+        {
+          "task": "Reflection",
+          "attempt": 1,
+          "status": "ok",
+          "duration_ms": 22447,
+          "input_tokens": 616,
+          "output_tokens": 55
+        }
+      ]
+    }
+  ],
+  "scope": "Hand-authored follow-up examples; usefulness needs independent human review.",
+  "cost": {
+    "api_charge_usd": 0,
+    "hardware_energy_cost": "not measured"
+  },
+  "passed": 2,
+  "completed": 3,
+  "total": 3,
+  "action_agreement": 0.6666666666666666
+}
