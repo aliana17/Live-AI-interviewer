@@ -8,6 +8,9 @@ import secrets
 import time
 
 from fastapi import HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -37,6 +40,11 @@ class AuthIn(BaseModel):
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=10, max_length=200)
 
+    @field_validator('email', mode='before')
+    @classmethod
+    def normalize_email(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
+
     @field_validator('email')
     @classmethod
     def valid_email(cls, value):
@@ -47,6 +55,26 @@ class AuthIn(BaseModel):
 def install_auth(app, DB, User, LoginSession, AuthAttempt):
     secure = os.getenv('APP_ENV') == 'production'
     dummy_hash = password_hash('dummy-password-for-timing')
+
+    @app.exception_handler(RequestValidationError)
+    async def auth_validation_error(request: Request, exc: RequestValidationError):
+        if request.url.path not in ('/auth/signup', '/auth/login'):
+            return await request_validation_exception_handler(request, exc)
+        details = []
+        for error in exc.errors():
+            location = error.get('loc', ())
+            field = location[-1] if location else None
+            kind = error.get('type')
+            if field == 'password':
+                message = {'missing': 'Password is required.', 'string_too_short': 'Password must contain at least 10 characters.',
+                           'string_too_long': 'Password must contain no more than 200 characters.'}.get(kind, 'Enter a valid password.')
+            elif field == 'email':
+                message = 'Email is required.' if kind == 'missing' else 'Enter a valid email address, such as name@example.com.'
+            else:
+                message = 'Send email and password as a JSON object.'
+            # Default validation responses can echo the submitted password via input/ctx.
+            details.append({'loc': list(location), 'type': kind, 'msg': message})
+        return JSONResponse({'detail': details}, status_code=422, headers={'Cache-Control': 'no-store'})
 
     def issue_token(user_id):
         token = secrets.token_urlsafe(48)
@@ -78,9 +106,9 @@ def install_auth(app, DB, User, LoginSession, AuthAttempt):
             try: db.commit()
             except IntegrityError as exc: raise HTTPException(429,'Concurrent authentication attempt; please retry.') from exc
 
-    def login_response(user, response):
+    def login_response(user, response, request):
         token = issue_token(user.id); session = resolve(token)
-        response.set_cookie(COOKIE, token, httponly=True, secure=secure, samesite='lax', max_age=SESSION_SECONDS, path='/')
+        response.set_cookie(COOKIE, token, httponly=True, secure=secure or request.url.scheme=='https', samesite='lax', max_age=SESSION_SECONDS, path='/')
         response.headers['Cache-Control'] = 'no-store'
         return {'user': {'id': user.id, 'email': user.email}, 'csrf_token': session['csrf_token']}
 
@@ -93,7 +121,7 @@ def install_auth(app, DB, User, LoginSession, AuthAttempt):
             db.add(user)
             try: db.commit()
             except IntegrityError as exc: raise HTTPException(409, 'Account could not be created with these details.') from exc
-            return login_response(user, response)
+            return login_response(user, response, request)
 
     @app.post('/auth/login')
     def login(payload: AuthIn, request: Request, response: Response):
@@ -104,7 +132,7 @@ def install_auth(app, DB, User, LoginSession, AuthAttempt):
             if not user or not valid: raise HTTPException(401, 'Invalid email or password')
             if not user.password_hash.startswith('pbkdf2_sha256$'):
                 user.password_hash = password_hash(payload.password); db.commit()
-            return login_response(user, response)
+            return login_response(user, response, request)
 
     @app.get('/auth/me')
     def me(request: Request, response: Response):
@@ -118,7 +146,7 @@ def install_auth(app, DB, User, LoginSession, AuthAttempt):
         with DB() as db:
             session = db.get(LoginSession, request.state.token_hash)
             if session: db.delete(session); db.commit()
-        response.delete_cookie(COOKIE, path='/', secure=secure, httponly=True, samesite='lax')
+        response.delete_cookie(COOKIE, path='/', secure=secure or request.url.scheme=='https', httponly=True, samesite='lax')
         return {'logged_out': True}
 
     return issue_token, resolve

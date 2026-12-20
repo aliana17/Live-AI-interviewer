@@ -4,14 +4,17 @@ FastAPI owns authentication, interview state, source evidence, question/answer r
 
 ## Run
 
-From the repository root (PowerShell):
+Use the [root README setup guide](../README.md) for prerequisites, fresh installation, configuration, Ollama/Whisper model downloads, and troubleshooting. The Python project is `backend/pyproject.toml`, with resolved dependencies in `backend/uv.lock`.
+
+Generate and trust the localhost certificate using the root guide (`npm run tls:setup`) before starting. After following that setup, start the API from the **repository root** (PowerShell):
 
 ```powershell
-backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --env-file backend/.env --port 8000
-npm run dev
+uv run --project backend --locked python -m uvicorn app.main:app --app-dir backend --env-file backend/.env --host localhost --port 8000 --no-proxy-headers --ssl-certfile certificates/localhost.pem --ssl-keyfile certificates/localhost-key.pem --reload
 ```
 
-For a fresh checkout, install `backend/requirements.txt` in a virtual environment and run `npm ci`. Copy `backend/.env.example` to `backend/.env` first. The API defaults to a SQLite database relative to its working directory; keep that working directory consistent. Existing databases receive additive schema migrations; old ownerless sessions remain inaccessible rather than being assigned to a new user. Set `DATABASE_URL` to PostgreSQL and install its driver for a shared database.
+Leave this terminal running and start `npm run dev` in a second terminal at the root. Copy `backend/.env.example` to `backend/.env` and root `.env.example` to `.env.local` before starting. Do not overwrite existing configuration files. Use `uv sync --project backend --locked --python 3.13` to install, or `pip install -e ./backend` through your venv Python. `requirements.txt` is a generated, pinned pip export rather than the source of direct dependency declarations.
+
+The API defaults to a SQLite database relative to its working directory: the documented root startup command creates `<repository>/interview_coach.db`. Keep that working directory consistent. Existing databases receive additive schema migrations; old ownerless sessions remain inaccessible rather than being assigned to a new user. The optional `postgres` extra installs the PostgreSQL driver; see the root guide for configuration.
 
 The installed local model is `qwen2.5:7b`; start Ollama and use `OLLAMA_MODEL` to change it. The controller calls `/api/chat` with a JSON schema, validates returned objects and exact transcript quotes, and records token counts/latency. It retries model transport/schema failures once. A model outage saves an `evaluation_pending` checkpoint, returns 503, and supports explicit retry; it never substitutes a heuristic assessment.
 
@@ -27,7 +30,7 @@ For each answer, the controller sees the target skill, retrieved role/resume evi
 
 Passwords use salted PBKDF2-SHA256 with 600,000 rounds; old hashes upgrade at login. Random opaque sessions expire after eight hours and are stored as hashes. Browser clients receive an HttpOnly, SameSite=Lax cookie, never an access token in localStorage. The browser retrieves an in-memory CSRF token from `/auth/me` and sends it on mutations. Explicit origin allowlists protect login and other mutations. Logout revokes the server record. Ownership is checked for session, question, audio, trace, report, deletion and aggregate routes. Invalid, expired, tampered and revoked sessions are rejected. Login/signup attempts are limited by hashed IP and email buckets (15 requests per 15-minute bucket).
 
-Set `APP_ENV=production` to enable Secure cookies, deploy behind HTTPS, and configure `FRONTEND_ORIGINS` to the exact frontend origin. Same-site frontend/API hosting is required for this cookie policy; use a same-origin reverse proxy in production. Proxy IP handling and rate-limit thresholds must be configured for the actual host. This account system does not verify email ownership or implement password-reset email. No public deployment is configured or certified by the tests.
+HTTPS is required for credentials/private routes in all modes. Cookies sent over HTTPS are Secure. For production, set `APP_ENV=production`, deploy behind HTTPS, and configure `FRONTEND_ORIGINS` to the exact frontend origin. Same-site frontend/API hosting is required for this cookie policy; use a same-origin reverse proxy in production. Proxy IP handling and rate-limit thresholds must be configured for the actual host. This account system does not verify email ownership or implement password-reset email. No public deployment is configured or certified by the tests.
 
 ## Spoken answers
 
@@ -37,8 +40,8 @@ Questions are synthesized on the backend with edge-tts; question text goes to Mi
 
 ## API flow
 
-1. `POST /auth/signup` or `/auth/login`; `GET /auth/me` restores cookie login; `POST /auth/logout` revokes it.
-2. `POST /sessions` stores supplied context; `POST /sessions/{id}/outline` generates a skill-linked plan.
+1. `POST /auth/signup` or `/auth/login`; `GET /auth/me` restores cookie login; `POST /auth/logout` revokes it. Cookie-authenticated mutations require the returned `X-CSRF-Token`.
+2. `POST /sessions` stores supplied context and requires `consent: true`; `POST /sessions/{id}/outline` generates a skill-linked plan.
 3. `POST /sessions/{id}/questions` approves edited wording; `POST /sessions/{id}/next` selects or resumes the active question.
 4. `POST /questions/{id}/speech` produces MP3; `/transcribe` receives recorded audio and returns text/timestamps.
 5. `POST /questions/{id}/answers` checkpoints the answer, evaluates it and decides a follow-up. `/sessions/{id}/retry` resumes failed evaluation.
@@ -49,6 +52,6 @@ Questions are synthesized on the backend with edge-tts; question text goes to Mi
 
 ## Verification and limitations
 
-Run `backend/.venv/Scripts/python.exe -m unittest discover -s backend/tests -v`, `npm run typecheck`, and `npm run build` from the repository root. Controller tests use explicit model doubles and do not measure model quality.
+Run `uv run --project backend --locked python -m unittest discover -s backend/tests -v`, `npm run build`, and `npm run typecheck` from the repository root. Controller tests use explicit model doubles and do not measure model quality.
 
-`backend/.venv/Scripts/python.exe backend/evals/run_eval.py` runs the real local model and writes `backend/evals/results.json`. It reports decision agreement, exact quote validation, token counts, latency and errors; the original failing run is retained in `baseline-results.json`. These three authored cases are smoke evaluation only. Independent feedback usefulness ratings, measured transcription accuracy across accents, deployment load testing, camera coaching validation, recruiter workflows, encryption at rest and automated retention remain distinct requirements. See `docs/PLAN_AUDIT.md` for the source plan comparison and implementation decisions.
+`uv run --project backend --locked python backend/evals/run_eval.py` reads `backend/.env`, runs the real local model and writes `backend/evals/results.json`. It reports decision agreement, exact quote validation, token counts, latency and errors; the original failing run is retained in `baseline-results.json`. These three authored cases are smoke evaluation only. Independent feedback usefulness ratings, measured transcription accuracy across accents, deployment load testing, camera coaching validation, recruiter workflows, encryption at rest and automated retention remain distinct requirements. See [the plan audit](../docs/PLAN_AUDIT.md) for the source plan comparison and implementation decisions.

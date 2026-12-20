@@ -6,6 +6,9 @@ import os
 from pathlib import Path
 import sys
 import time
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import agent

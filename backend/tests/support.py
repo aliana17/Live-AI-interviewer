@@ -21,7 +21,7 @@ class BaseCase(unittest.TestCase):
     def setUp(self):
         main.Base.metadata.drop_all(main.engine)
         main.Base.metadata.create_all(main.engine)
-        self.client = TestClient(main.app)
+        self.client = TestClient(main.app, base_url='https://testserver')
         with main.DB() as db:
             db.add(main.User(id='speaker',email='speaker@example.com',password_hash='unused'))
             db.add(main.User(id='other',email='other@example.com',password_hash='unused'))

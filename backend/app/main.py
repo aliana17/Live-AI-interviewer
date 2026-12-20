@@ -113,16 +113,18 @@ with engine.begin() as conn:
             if column not in existing: conn.execute(text(f'ALTER TABLE {table} ADD COLUMN {column} {declaration}'))
 
 app = FastAPI(title="Interview Coach API", version="0.2.0")
-origins = [o.strip() for o in os.getenv('FRONTEND_ORIGINS', 'http://localhost:3000').split(',')]
+origins = [o.strip() for o in os.getenv('FRONTEND_ORIGINS', 'https://localhost:3000').split(',')]
 issue_token, resolve_token = install_auth(app, DB, User, LoginSession, AuthAttempt)
 
 @app.middleware('http')
 async def require_owner(request: Request, call_next):
     if request.method == 'OPTIONS': return await call_next(request)
+    path = request.url.path
+    if request.url.scheme != 'https' and (path.startswith('/auth/') or path.startswith('/sessions') or path.startswith('/questions/') or path in ('/patterns','/documents/extract')):
+        return JSONResponse({'detail': 'HTTPS is required for credentials and private interview data. Use the HTTPS startup commands.'}, status_code=426)
     origin = request.headers.get('origin')
     if request.method not in ('GET', 'HEAD') and origin and origin not in origins:
         return JSONResponse({'detail': 'Origin is not allowed'}, status_code=403)
-    path = request.url.path
     public = {'/auth/signup', '/auth/login', '/health', '/docs', '/docs/oauth2-redirect', '/openapi.json', '/redoc'}
     if path in public: return await call_next(request)
     header = request.headers.get('authorization', '')
@@ -202,7 +204,7 @@ async def generate_outline(session_id: str):
         model = agent.Ollama(); tools = controller_tools(x)
         try: plan = await agent.plan_interview(model, tools)
         except agent.AgentUnavailable as exc:
-            log_controller(db,x,model,tools); db.commit(); raise HTTPException(503,str(exc)) from exc
+            log_controller(db,x,model,tools); trace(db,x.id,'outline_failed',{'failure_code':exc.code}); db.commit(); raise HTTPException(503,str(exc)) from exc
         for q in list(x.questions): db.delete(q)
         x.questions = [Question(position=i,text=q.text,requirement_id=q.requirement_id,source_ids_json=json.dumps(q.source_ids)) for i,q in enumerate(plan.questions)]
         x.requirements_json=json.dumps([r.model_dump() for r in plan.requirements]); x.outline_json=json.dumps([q.model_dump() for q in plan.questions]); x.status='outline_review'
@@ -218,7 +220,7 @@ def get_interview(db, interview_id: str) -> Interview:
     return item
 
 @app.get("/health")
-def health(): return {"status": "ok", "database": "connected"}
+def health(): return {"status": "ok", "database": "connected", "outline_planner": agent.OUTLINE_PLANNER_VERSION}
 
 @app.post('/questions/{question_id}/speech')
 async def question_speech(question_id: int):
